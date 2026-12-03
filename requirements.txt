@@ -1,0 +1,6 @@
+django>=5.1
+numpy
+scikit-learn
+sentence-transformers
+requests
+feedparser

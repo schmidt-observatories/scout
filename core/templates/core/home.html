@@ -1,0 +1,66 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block page %}home{% endblock %}
+{% block content %}
+<main>
+  <section class="hero">
+    <div class="hero-text">
+      <img class="hero-logo" src="{% static 'core/logo-dark.svg' %}" alt="scout.ai">
+      <h1>See which areas of science are taking off</h1>
+      <p class="lede">Scout reads two years of arXiv preprints, groups them into topics, and ranks the topics by
+        how fast their share of new papers is rising.</p>
+      <p class="actions">
+        <a class="button" href="/explore">Explore emerging areas</a>
+        <a class="plain" href="/about">How it works</a>
+      </p>
+      {% if run %}<p class="runline">{{ papers }} papers from {{ run.start|date:"M Y" }} to {{ run.end|date:"j M Y" }}. Growth is the
+        yearly rate at which a topic's share of papers is rising, over the last 12 months.</p>{% endif %}
+    </div>
+    <div class="hero-scope"{% if top %} aria-label="The fastest-growing topics"{% endif %}>
+      {% for c in top|slice:":5" %}
+      <a class="blip" href="/explore?topic={{ c.id }}"><span class="dot"></span><span><strong>{{ c.label }}</strong>
+        <span class="g">{{ c.pct }} a year</span></span></a>
+      {% empty %}
+      <p class="blip-empty">No papers yet. Run <code>python manage.py scout_run</code> to fill the scope.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if top %}
+  <section class="band">
+    <h2>Growing fastest</h2>
+    <ol class="leaders">
+      {% for c in top|slice:":3" %}
+      <li>
+        <p class="lead-growth"><span class="growth {% if c.growth >= 1 %}hot{% else %}up{% endif %}">{{ c.pct }}</span>
+          a year. {{ c.recent }} papers in the last 12 months</p>
+        <h3><a href="/explore?topic={{ c.id }}">{{ c.label }}</a></h3>
+        {% if c.brief %}<p class="brief">{{ c.brief }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  {% if centers %}
+  <section class="band">
+    <h2>By Schmidt Sciences center</h2>
+    <p class="band-note">Claude matches each topic to the center and program it bears on most directly. Topics with no
+      clear link are left unmatched.</p>
+    <ul class="center-list">
+      {% for c in centers %}
+      {% if c.top %}
+      <li><a href="/explore?center={{ c.name|urlencode }}&amp;min_growth=-100">
+        <strong>{{ c.name }}</strong>
+        <span>{{ c.count }} topic{{ c.count|pluralize }}. Fastest: {{ c.top.label }}, {{ c.top.pct }} a year.</span></a></li>
+      {% else %}
+      <li><div class="no-match"><strong>{{ c.name }}</strong>
+        <span>No matching topics yet. Only {{ run.categories }} papers are loaded, and none of their topics bear on
+          this center.</span></div></li>
+      {% endif %}
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

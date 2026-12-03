@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:05,568
+Thousands of papers appear every week. Scout shows which areas of science are taking off.
+
+2
+00:00:06,200 --> 00:00:15,176
+It reads two years of arXiv preprints, about 121 thousand papers, and groups papers on the same subject into 200 topics.
+
+3
+00:00:15,800 --> 00:00:22,904
+Then it counts each topic month by month. This one went from about 8 papers a month to about 136 in a year.
+
+4
+00:00:23,500 --> 00:00:29,452
+Claude writes a short brief on the fastest-rising topics, and links each one to a Schmidt Sciences center.
+
+5
+00:00:30,100 --> 00:00:34,876
+Explore the list, the map, and the connections, and see what is emerging.

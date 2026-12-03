@@ -1,0 +1,26 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}scout.ai{% endblock %}</title>
+<link rel="icon" href="{% static 'core/logo.svg' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'core/scout.css' %}">
+{% block head %}{% endblock %}
+</head>
+<body class="{% block page %}{% endblock %}">
+<header class="top">
+  <a href="/" class="brand"><img src="{% static 'core/logo.svg' %}" alt="scout.ai home" height="34"></a>
+  <nav aria-label="Main">
+    <a href="/explore"{% if request.path == "/explore" %} aria-current="page"{% endif %}>Explore</a>
+    <a href="/connections"{% if request.path == "/connections" %} aria-current="page"{% endif %}>Connections</a>
+    <a href="/about"{% if request.path == "/about" %} aria-current="page"{% endif %}>How it works</a>
+  </nav>
+{% block search %}{% endblock %}
+</header>
+{% block content %}{% endblock %}
+</body>
+</html>

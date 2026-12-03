@@ -1,0 +1,121 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}How it works | scout.ai{% endblock %}
+{% block page %}about{% endblock %}
+{% block content %}
+<main>
+  <section class="prose-head">
+    <h1>How Scout works</h1>
+    <p class="lede">Thousands of research papers appear every week, far more than anyone can read. Scout sorts them
+      into topics and shows which topics are taking off.</p>
+  </section>
+
+  <section class="band">
+    <div class="videos">
+      <figure>
+        <video class="explainer" controls preload="metadata" src="{% static 'core/explainer.mp4' %}">
+          A narrated explanation of how Scout works.</video>
+        <figcaption>How Scout works, in under a minute</figcaption>
+      </figure>
+      <figure>
+        <video class="explainer" controls preload="metadata" src="{% static 'core/insights.mp4' %}">
+          A narrated walk through what Scout has found.</video>
+        <figcaption>What Scout found, in three minutes</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>Five steps</h2>
+    <ol class="flow" aria-label="The five steps">
+      <li>
+        <svg viewBox="0 0 64 56" aria-hidden="true"><rect x="14" y="8" width="26" height="34" rx="3"/><rect x="24" y="14" width="26" height="34" rx="3" fill="#fff"/><path d="M30 24h14M30 31h14M30 38h9"/></svg>
+        <h3>Collect</h3>
+        <p>Download every paper posted to arXiv in the chosen fields over the last two years.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 64 56" aria-hidden="true"><path d="M6 28h12"/><path d="M14 23l5 5-5 5"/><circle cx="30" cy="16" r="3"/><circle cx="42" cy="16" r="3"/><circle cx="54" cy="16" r="3"/><circle cx="30" cy="28" r="3"/><circle cx="42" cy="28" r="3"/><circle cx="54" cy="28" r="3"/><circle cx="30" cy="40" r="3"/><circle cx="42" cy="40" r="3"/><circle cx="54" cy="40" r="3"/></svg>
+        <h3>Read</h3>
+        <p>A language model reads each title and abstract and places the paper on a map of subjects, so papers about the same thing land close together.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 64 56" aria-hidden="true"><circle cx="18" cy="18" r="11" stroke-dasharray="3 3"/><circle cx="14" cy="16" r="2.5" class="f"/><circle cx="21" cy="14" r="2.5" class="f"/><circle cx="19" cy="22" r="2.5" class="f"/><circle cx="44" cy="34" r="13" stroke-dasharray="3 3"/><circle cx="39" cy="31" r="2.5" class="a"/><circle cx="47" cy="29" r="2.5" class="a"/><circle cx="50" cy="37" r="2.5" class="a"/><circle cx="42" cy="39" r="2.5" class="a"/></svg>
+        <h3>Group</h3>
+        <p>Draw a boundary around each clump of nearby papers. Each clump is a topic.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 64 56" aria-hidden="true"><path d="M8 46h48"/><rect x="12" y="36" width="8" height="10" class="g"/><rect x="24" y="30" width="8" height="16" class="g"/><rect x="36" y="20" width="8" height="26" class="f"/><rect x="48" y="10" width="8" height="36" class="f"/></svg>
+        <h3>Count</h3>
+        <p>Count each topic's papers month by month, and see which topics are taking a bigger slice of everything published.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 64 56" aria-hidden="true"><rect x="10" y="8" width="44" height="40" rx="4"/><path d="M18 18h20" stroke-width="3"/><path d="M18 27h28M18 34h28M18 41h18"/></svg>
+        <h3>Describe</h3>
+        <p>Claude reads about twenty typical papers from each fast-rising topic, gives it a name and writes a short brief.</p>
+      </li>
+    </ol>
+  </section>
+
+  {% if example %}
+  <section class="band example">
+    <div>
+      <h2>What "taking off" looks like</h2>
+      <p class="lede">Each bar is one month of papers in the topic
+        <a href="/explore?topic={{ example.id }}">{{ example.label }}</a>. A year ago it had about {{ then }}
+        paper{{ then|pluralize }} a month. Now it has about {{ now }}, which is {{ share_now }}% of everything in
+        the collection.</p>
+    </div>
+    <figure>
+      <div class="bars24" role="img" aria-label="Papers per month in this topic, {{ run.months.0 }} to {{ run.months|last }}">
+        {% for b in bars %}<span style="height:{{ b.h }}%" title="{{ b.month }}: {{ b.n }} papers"></span>{% endfor %}
+      </div>
+      <figcaption><span>{{ run.months.0 }}</span><span>Papers per month</span><span>{{ run.months|last }}</span></figcaption>
+    </figure>
+  </section>
+  {% endif %}
+
+  <section class="band prose">
+    <h2>How is growth measured?</h2>
+    <p>By a topic's slice of the whole, not by its number of papers. arXiv gets more papers every year, so almost
+      every topic has more papers than it used to. Scout asks a stricter question: is this topic growing faster than
+      everything around it? If a topic goes from 2 in every 100 papers to 3 in every 100 over a year, Scout says it is
+      growing 50% a year.</p>
+
+    <h2>Where do the Schmidt Sciences centers come in?</h2>
+    <p>Claude is given each center's published focus and list of programs. For every topic it says which center and
+      program the work bears on most directly, or none if there is no real link. On the Explore page you can filter
+      by center, and the Connections page draws the links.</p>
+
+    <h2>What should I be careful about?</h2>
+    <ul>
+      <li>A topic that barely existed a year ago can show an enormous growth rate. Open it and look at the papers
+        before trusting the number.</li>
+      <li>The boundaries between topics are drawn by an algorithm. One real research area can end up split across
+        two or three topics.</li>
+      <li>Each brief is written from about twenty papers, so it describes the middle of a topic, not all of it.</li>
+      <li>Topics are redrawn every time the data is rebuilt, so names and numbers shift between builds.</li>
+      <li>The link to a center is Claude's judgement. Treat it as a pointer for where to look.</li>
+    </ul>
+
+    {% if run %}
+    <h2>What data is this built on?</h2>
+    <p>{{ papers }} papers posted from {{ run.start|date:"j M Y" }} to {{ run.end|date:"j M Y" }} in
+      {{ run.categories }}, sorted into {{ topics }} topics, with {{ n_months }} complete months of counts. Last built
+      on {{ run.created|date:"j M Y" }}.</p>
+    {% endif %}
+
+    <details>
+      <summary>Technical details</summary>
+      <p>Embeddings come from the all-MiniLM-L6-v2 sentence model. Topics are k-means clusters of all the embeddings,
+        with roughly one topic per 300 papers. The map places topic centres in two dimensions with t-SNE, so nearby
+        points are related topics. A topic's monthly share is its papers that month divided by all papers that month.
+        Growth is the slope of a straight line fitted to the logarithm of (papers + 5) / all papers over the chosen
+        period, converted to a yearly rate; the + 5 keeps very small topics from producing extreme values. The
+        current, incomplete month is left out. Briefs and labels are written by Claude through the
+        <code>claude</code> command-line tool.</p>
+    </details>
+
+    <p class="actions"><a class="button" href="/explore">Explore emerging areas</a></p>
+  </section>
+</main>
+{% endblock %}
