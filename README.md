@@ -1,2 +1,111 @@
 # scout
-Looking at new emerging ideas in AI
+
+Thousands of research papers appear on arXiv every week, far more than anyone can read. Scout sorts
+them into topics and shows which topics are taking off.
+
+It answers three questions:
+
+- **What is growing?** A ranked list of research topics by how fast their share of new papers is rising.
+- **What is it about?** A short brief on each fast-rising topic, written by Claude, with links to the papers.
+- **Who should care?** Each topic is matched to the Schmidt Sciences center and program it relates to.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[arXiv papers<br>last two years] --> B[1. Collect<br>titles and abstracts]
+    B --> C[2. Read<br>place each paper on<br>a map of subjects]
+    C --> D[3. Group<br>nearby papers<br>become a topic]
+    D --> E[4. Count<br>papers per topic,<br>month by month]
+    E --> F[5. Describe<br>Claude names and<br>briefs the top topics]
+    F --> G[(Database)]
+    G --> H[Website]
+    H --> I[Front page<br>what is growing fastest]
+    H --> J[Explore<br>ranked list, filters, charts]
+    H --> K[Connections<br>how topics and centers link]
+```
+
+In plain terms:
+
+1. **Collect.** Download every paper posted to arXiv in the chosen fields over the last two years.
+2. **Read.** A language model reads each title and abstract and places the paper on a map of
+   subjects, so papers about the same thing land close together.
+3. **Group.** Each clump of nearby papers becomes a topic.
+4. **Count.** Count each topic's papers month by month and see which topics are taking a bigger
+   slice of everything published. Using the slice, not the raw count, matters because arXiv as a
+   whole grows every year.
+5. **Describe.** Claude reads about twenty typical papers from each fast-rising topic, names it,
+   writes a short brief, and says which Schmidt Sciences center it relates to.
+
+Nothing on the website updates by itself. You run the pipeline, it fills a small database, and the
+website shows what the last run stored.
+
+## Run it locally
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install -p .venv -r requirements.txt
+.venv/bin/python manage.py migrate
+
+# download and build (see the options below); the first run takes a while
+.venv/bin/python manage.py scout_run --categories cs.AI --pause 10
+
+.venv/bin/python manage.py runserver        # then open http://127.0.0.1:8000
+```
+
+The names and briefs are written by the `claude` command-line tool (`claude -p`), so you need to be
+logged in to Claude Code. No API key is needed. If `claude` is missing or a call fails, the topic
+keeps an automatic keyword label and has no brief.
+
+### Pipeline options
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--categories` | `cs.AI` | Comma-separated arXiv categories. Join small ones with `+` to fetch them in one request, e.g. `cs.AI,astro-ph.IM+astro-ph.EP` |
+| `--months` | `24` | How many complete months to cover |
+| `--weeks` | `1` | Weeks per arXiv request. Raise it for small categories to make fewer requests |
+| `--pause` | `3` | Seconds between arXiv requests. Use 10 or more to stay clear of rate limits |
+| `--k` | papers / 300 | Number of topics |
+| `--briefs` | `10` | How many top topics get a brief |
+| `--model` | `sonnet` | Model passed to `claude` |
+| `--ingest-only` | off | Download papers and stop |
+| `--skip-ingest` | off | Rebuild topics from the papers already stored |
+
+Downloads are cached week by week in `data/arxiv/`, and embeddings in `data/embeddings.npz`, so a
+run that stops part-way picks up where it left off and rebuilds do not contact arXiv again.
+
+## The pages
+
+- **Front page** (`/`): the fastest-growing topics and a summary by Schmidt Sciences center.
+- **Explore** (`/explore`): the ranked list with filters, a topic map, and a chart of each topic's
+  papers per month.
+- **Connections** (`/connections`): topics joined to the topics most like them, and to the centers,
+  in a flat or 3D view.
+- **How it works** (`/about`): the explanation above with a worked example from the live data.
+
+## Things to keep in mind
+
+- A topic that barely existed a year ago can show an enormous growth rate. Look at its papers
+  before trusting the number.
+- Topic boundaries are drawn by an algorithm, so one real research area can be split across two or
+  three topics, and topics are redrawn on every rebuild.
+- The match to a Schmidt Sciences center is Claude's judgement from the center's published focus.
+
+## API
+
+- `GET /api/clusters?category=&domain=&center=&window=&min_growth=` ranked topics
+- `GET /api/clusters/<id>` one topic with monthly counts, papers and related topics
+- `GET /api/map` position, size and growth of every topic
+- `GET /api/graph` topics and centers as nodes and links
+- `GET /api/search?q=` topics and papers matching a keyword
+
+## Tests
+
+```bash
+.venv/bin/python manage.py test
+```
+
+## Explainer video
+
+`core/static/core/explainer.mp4` is a 40-second narrated walkthrough, shown on the How it works
+page. `docs/build_video.py` regenerates it from the live data.

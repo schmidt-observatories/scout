@@ -1,0 +1,56 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}Explore emerging areas | scout.ai{% endblock %}
+{% block head %}<script src="https://cdn.plot.ly/plotly-basic-2.35.2.min.js" defer></script>
+<script src="{% static 'core/scout.js' %}" defer></script>{% endblock %}
+{% block search %}
+  <div class="search">
+    <label class="sr" for="q">Search topics and papers</label>
+    <input id="q" type="search" placeholder="Search topics and papers" autocomplete="off">
+    <div id="results" class="results" hidden></div>
+  </div>
+{% endblock %}
+{% block content %}
+<div class="shell">
+  <form id="filters" class="rail" aria-label="Filters">
+    <fieldset id="f-center" hidden><legend>Schmidt Sciences center</legend></fieldset>
+    <fieldset id="f-category" hidden><legend>arXiv category</legend></fieldset>
+    <fieldset id="f-domain" hidden><legend>Science domain</legend></fieldset>
+    <fieldset id="f-window"><legend>Fit the trend over</legend></fieldset>
+    <fieldset>
+      <legend><label for="min-growth">Minimum growth</label></legend>
+      <input id="min-growth" name="min_growth" type="range" min="-100" max="300" step="10" value="0">
+      <output id="min-growth-out" for="min-growth"></output>
+    </fieldset>
+    <button type="reset" class="quiet">Clear filters</button>
+  </form>
+
+  <main>
+    <section class="areas" aria-labelledby="areas-h">
+      <div class="areas-head">
+        <h1 id="areas-h">Emerging areas</h1>
+        <p id="summary"></p>
+      </div>
+      <ol id="list"></ol>
+    </section>
+
+    <section class="scope" aria-labelledby="map-h">
+      <h2 id="map-h">Topic map</h2>
+      <p class="hint">Each point is a topic. Bigger means more papers, warmer means faster growth.</p>
+      <div id="map" class="plot"></div>
+    </section>
+
+    <section class="trend" aria-labelledby="trend-h">
+      <div class="panel-head">
+        <h2 id="trend-h">Growth over time</h2>
+        <form id="unit" class="toggle" aria-label="What the chart shows">
+          <label><input type="radio" name="unit" value="count" checked> Number of papers</label>
+          <label><input type="radio" name="unit" value="share"> Share of papers</label>
+        </form>
+      </div>
+      <p class="hint" id="trend-sub">Select a topic to see its weekly papers.</p>
+      <div id="trend" class="plot"></div>
+    </section>
+  </main>
+</div>
+{% endblock %}
