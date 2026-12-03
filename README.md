@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="core/static/core/logo-dark.svg">
+    <img src="core/static/core/logo.svg" alt="scout.ai" width="420">
+  </picture>
+</p>
+
 # scout
 
 Thousands of research papers appear on arXiv every week, far more than anyone can read. Scout sorts
@@ -8,6 +15,14 @@ It answers three questions:
 - **What is growing?** A ranked list of research topics by how fast their share of new papers is rising.
 - **What is it about?** A short brief on each fast-rising topic, written by Claude, with links to the papers.
 - **Who should care?** Each topic is matched to the Schmidt Sciences center and program it relates to.
+
+## Watch
+
+Two short narrated videos. Click a picture to play it.
+
+| How Scout works (35 seconds) | What Scout found (3 minutes) |
+|---|---|
+| [![How Scout works](docs/explainer_poster.jpg)](core/static/core/explainer.mp4) | [![What Scout found](docs/insights_poster.jpg)](core/static/core/insights.mp4) |
 
 ## How it works
 
@@ -105,7 +120,8 @@ run that stops part-way picks up where it left off and rebuilds do not contact a
 .venv/bin/python manage.py test
 ```
 
-## Explainer video
+## The videos
 
-`core/static/core/explainer.mp4` is a 40-second narrated walkthrough, shown on the How it works
-page. `docs/build_video.py` regenerates it from the live data.
+`core/static/core/explainer.mp4` and `core/static/core/insights.mp4` are also shown on the How it
+works page. `docs/build_video.py` regenerates the first from the live data, and
+`docs/build_video.py --insights` the second.
