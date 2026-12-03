@@ -27,17 +27,16 @@ Two short narrated videos. Click a picture to play it.
 ## How it works
 
 ```mermaid
-flowchart LR
-    A[arXiv papers<br>last two years] --> B[1. Collect<br>titles and abstracts]
-    B --> C[2. Read<br>place each paper on<br>a map of subjects]
-    C --> D[3. Group<br>nearby papers<br>become a topic]
-    D --> E[4. Count<br>papers per topic,<br>month by month]
-    E --> F[5. Describe<br>Claude names and<br>briefs the top topics]
+flowchart TD
+    A[arXiv papers, last two years] --> B[1. Collect titles and abstracts]
+    B --> C[2. Read: place each paper on a map of subjects]
+    C --> D[3. Group: nearby papers become a topic]
+    D --> E[4. Count papers per topic, month by month]
+    E --> F[5. Describe: Claude names and briefs the top topics]
     F --> G[(Database)]
-    G --> H[Website]
-    H --> I[Front page<br>what is growing fastest]
-    H --> J[Explore<br>ranked list, filters, charts]
-    H --> K[Connections<br>how topics and centers link]
+    G --> I[Front page: what is growing fastest]
+    G --> J[Explore: ranked list, filters, charts]
+    G --> K[Connections: how topics and centers link]
 ```
 
 In plain terms:
