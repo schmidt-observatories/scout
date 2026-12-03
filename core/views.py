@@ -75,7 +75,11 @@ def about(request):
             papers=f"{sum(run.monthly):,}", topics=len(everything), n_months=len(run.months), example=top,
             bars=[{"month": m, "n": n, "h": round(100 * n / peak, 1)} for m, n in zip(run.months, counts)],
             then=round(sum(counts[-12:-9]) / 3), now=round(sum(counts[-3:]) / 3),
-            share_now=f"{top['share'][-1] or 0:.1f}")
+            share_now=f"{top['share'][-1] or 0:.1f}", hundred=range(100),
+            fields=[{"name": name, "papers": f"{sum(m):,}", "topics": sum(c.field == name for c in everything)}
+                    for name, m in run.field_monthly.items()],
+            centers=[{"name": name, "count": sum(any(m["center"] == name for m in c.centers) for c in everything)}
+                     for name in CENTERS])
     return render(request, "core/about.html", ctx)
 
 

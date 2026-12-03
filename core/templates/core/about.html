@@ -4,28 +4,22 @@
 {% block page %}about{% endblock %}
 {% block content %}
 <main>
-  <section class="prose-head">
-    <h1>How Scout works</h1>
-    <p class="lede">Thousands of research papers appear every week, far more than anyone can read. Scout sorts them
-      into topics and shows which topics are taking off.</p>
-  </section>
-
-  <section class="band">
-    <div class="videos">
-      <figure>
-        <video class="explainer" controls preload="metadata" src="{% static 'core/pitch.mp4' %}">
-          A narrated pitch for Scout, with a worked example.</video>
-        <figcaption>Scout in 90 seconds</figcaption>
-      </figure>
-      <figure>
-        <video class="explainer" controls preload="metadata" src="{% static 'core/insights.mp4' %}">
-          A narrated walk through what Scout has found.</video>
-        <figcaption>What Scout found, in three minutes</figcaption>
-      </figure>
+  <section class="ab-hero">
+    <div class="ab-hero-text">
+      <h1>How Scout works</h1>
+      <p class="lede">Thousands of research papers appear every week, far more than anyone can read. Scout sorts them
+        into topics and shows which topics are taking off.</p>
+      <p class="actions"><a class="button" href="/explore">Explore emerging areas</a>
+        <a class="plain" href="#steps">Read the five steps</a></p>
     </div>
+    <figure class="ab-feature">
+      <video controls preload="metadata" src="{% static 'core/pitch.mp4' %}">
+        A narrated pitch for Scout, with a worked example.</video>
+      <figcaption>Scout in 90 seconds</figcaption>
+    </figure>
   </section>
 
-  <section class="band">
+  <section class="band" id="steps">
     <h2>Five steps</h2>
     <ol class="flow" aria-label="The five steps">
       <li>
@@ -57,65 +51,103 @@
   </section>
 
   {% if example %}
-  <section class="band example">
-    <div>
-      <h2>What "taking off" looks like</h2>
-      <p class="lede">Each bar is one month of papers in the topic
-        <a href="/explore?topic={{ example.id }}">{{ example.label }}</a>. A year ago it had about {{ then }}
-        paper{{ then|pluralize }} a month. Now it has about {{ now }}, which is {{ share_now }}% of everything in
-        the collection.</p>
-    </div>
-    <figure>
-      <div class="bars24" role="img" aria-label="Papers per month in this topic, {{ run.months.0 }} to {{ run.months|last }}">
-        {% for b in bars %}<span style="height:{{ b.h }}%" title="{{ b.month }}: {{ b.n }} papers"></span>{% endfor %}
+  <section class="band">
+    <div class="ab-panel ab-example">
+      <div>
+        <h2>What "taking off" looks like</h2>
+        <p class="ab-serif">Each bar is one month of papers in the topic
+          <a href="/explore?topic={{ example.id }}">{{ example.label }}</a>.</p>
+        <p class="ab-jump"><span>about {{ then }} a month</span> a year ago<br><strong>about {{ now }} a month</strong> now</p>
       </div>
-      <figcaption><span>{{ run.months.0 }}</span><span>Papers per month</span><span>{{ run.months|last }}</span></figcaption>
-    </figure>
+      <figure>
+        <div class="bars24" role="img" aria-label="Papers per month in this topic, {{ run.months.0 }} to {{ run.months|last }}">
+          {% for b in bars %}<span{% if forloop.revcounter <= 3 %} class="hot"{% endif %} style="height:{{ b.h }}%" title="{{ b.month }}: {{ b.n }} papers"></span>{% endfor %}
+        </div>
+        <figcaption><span>{{ run.months.0 }}</span><span>Papers per month</span><span>{{ run.months|last }}</span></figcaption>
+      </figure>
+    </div>
   </section>
-  {% endif %}
 
-  <section class="band prose">
+  <section class="band ab-qa">
     <h2>How is growth measured?</h2>
-    <p>By a topic's slice of its own field, not by its number of papers. Astronomy topics are compared with
-      astronomy, and AI topics with AI, so a small field is not drowned out by a large one. arXiv gets more papers every year, so almost
-      every topic has more papers than it used to. Scout asks a stricter question: is this topic growing faster than
-      everything around it? If a topic goes from 2 in every 100 papers to 3 in every 100 over a year, Scout says it is
-      growing 50% a year.</p>
+    <div>
+      <p class="ab-serif">By a topic's slice of its own field, not by its number of papers. arXiv gets more papers
+        every year, so almost every topic has more papers than it used to. Scout asks a stricter question: is this
+        topic growing faster than the field around it?</p>
+      <div class="ab-hundreds">
+        <figure><div class="hundred">{% for i in hundred %}<i{% if forloop.counter <= 2 %} class="on"{% endif %}></i>{% endfor %}</div>
+          <figcaption>A year ago: 2 in 100</figcaption></figure>
+        <figure><div class="hundred">{% for i in hundred %}<i{% if forloop.counter <= 3 %} class="on"{% endif %}></i>{% endfor %}</div>
+          <figcaption>Now: 3 in 100</figcaption></figure>
+        <p class="ab-result"><strong>+50% a year</strong>Astronomy topics are compared with astronomy and AI topics
+          with AI, so a small field is not drowned out by a large one.</p>
+      </div>
+    </div>
+  </section>
 
+  <section class="band ab-qa">
     <h2>Where do the Schmidt Sciences centers come in?</h2>
-    <p>Claude is given each center's published focus and list of programs. For every topic it says which center and
-      program the work bears on most directly, or none if there is no real link. On the Explore page you can filter
-      by center, and the Connections page draws the links.</p>
+    <div>
+      <p class="ab-serif">Claude is given each center's published focus and list of programs. For every topic it says
+        which center and program the work bears on most directly, or none if there is no real link.</p>
+      <ul class="ab-centers">
+        {% for c in centers %}<li><a href="/explore?center={{ c.name|urlencode }}&amp;min_growth=-100"><strong>{{ c.name }}</strong>
+          <span>{% if c.count %}{{ c.count }} topic{{ c.count|pluralize }}{% else %}none yet{% endif %}</span></a></li>{% endfor %}
+      </ul>
+    </div>
+  </section>
 
+  <section class="band ab-qa">
     <h2>What should I be careful about?</h2>
-    <ul>
-      <li>A topic that barely existed a year ago can show an enormous growth rate. Open it and look at the papers
-        before trusting the number.</li>
-      <li>The boundaries between topics are drawn by an algorithm. One real research area can end up split across
-        two or three topics.</li>
-      <li>Each brief is written from about twenty papers, so it describes the middle of a topic, not all of it.</li>
-      <li>Topics are redrawn every time the data is rebuilt, so names and numbers shift between builds.</li>
-      <li>The link to a center is Claude's judgement. Treat it as a pointer for where to look.</li>
+    <ul class="ab-cautions">
+      <li><strong>Huge rates from tiny starts.</strong> A topic that barely existed a year ago can show an enormous
+        growth rate. Open it and look at the papers before trusting the number.</li>
+      <li><strong>Boundaries are drawn by an algorithm.</strong> One real research area can end up split across two
+        or three topics.</li>
+      <li><strong>Briefs describe the middle.</strong> Each is written from about twenty papers, not from everything
+        in the topic.</li>
+      <li><strong>Topics are redrawn on every rebuild.</strong> Names and numbers shift between builds.</li>
+      <li><strong>Center links are a judgement.</strong> Treat Claude's match as a pointer for where to look.</li>
     </ul>
+  </section>
 
-    {% if run %}
+  <section class="band ab-qa">
     <h2>What data is this built on?</h2>
-    <p>{{ papers }} papers posted from {{ run.start|date:"j M Y" }} to {{ run.end|date:"j M Y" }} in
-      {{ run.categories }}, sorted into {{ topics }} topics, with {{ n_months }} complete months of counts. Last built
-      on {{ run.created|date:"j M Y" }}.</p>
-    {% endif %}
-
-    <details>
-      <summary>Technical details</summary>
+    <div>
+      <dl class="ab-facts">
+        <div><dt>Papers</dt><dd>{{ papers }}</dd></div>
+        <div><dt>Topics</dt><dd>{{ topics }}</dd></div>
+        <div><dt>Period</dt><dd>{{ run.start|date:"M Y" }} to {{ run.end|date:"M Y" }}</dd></div>
+        <div><dt>Last built</dt><dd>{{ run.created|date:"j M Y" }}</dd></div>
+      </dl>
+      <table class="ab-fields">
+        <tr><th>Field (arXiv categories)</th><th>Papers</th><th>Topics</th></tr>
+        {% for f in fields %}<tr><td>{{ f.name }}</td><td>{{ f.papers }}</td><td>{{ f.topics }}</td></tr>{% endfor %}
+      </table>
+      <details class="ab-tech">
+        <summary>Technical details</summary>
       <p>Embeddings come from the all-MiniLM-L6-v2 sentence model. Topics are k-means clusters of all the embeddings. The map places topic centres in two dimensions with t-SNE, so nearby
         points are related topics. Each field (a group of arXiv categories) is clustered separately, with roughly one topic per 150 papers and at most 200 per field. A topic's monthly share is its papers that month divided by all of its field's papers that month.
         Growth is the slope of a straight line fitted to the logarithm of the topic's share of its field (plus a small constant) over the chosen
         period, converted to a yearly rate; the constant, worth five papers in an average month, keeps very small topics from producing extreme values. The
         current, incomplete month is left out. Briefs and labels are written by Claude through the
         <code>claude</code> command-line tool.</p>
-    </details>
+      </details>
+    </div>
+  </section>
+  {% endif %}
 
-    <p class="actions"><a class="button" href="/explore">Explore emerging areas</a></p>
+  <section class="band">
+    <div class="ab-panel ab-second">
+      <div>
+        <h2>What Scout found</h2>
+        <p class="ab-serif">A three-minute walk through the findings: the fastest-rising topics, what is cooling, and
+          how astronomy compares.</p>
+        <p class="actions"><a class="button" href="/explore">Explore emerging areas</a></p>
+      </div>
+      <video controls preload="metadata" src="{% static 'core/insights.mp4' %}">
+        A narrated walk through what Scout has found.</video>
+    </div>
   </section>
 </main>
 {% endblock %}
