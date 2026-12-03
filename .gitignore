@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Scout: harvested papers, raw API pages and intermediate files stay local
+data/

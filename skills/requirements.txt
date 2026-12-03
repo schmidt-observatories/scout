@@ -1,0 +1,6 @@
+# Needed by trend-detect. The other skills use only the Python standard library.
+numpy
+scikit-learn
+
+# Optional: better topic clusters (--embedder st). Downloads a model on first use.
+# sentence-transformers

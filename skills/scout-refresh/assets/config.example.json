@@ -1,0 +1,24 @@
+{
+  "_note": "Defaults for the Scout pipeline. Copy to scout.config.json in the repo root and edit; keys starting with _ are ignored. Items marked NEEDS INPUT in skills/README.md are the ones the team should decide.",
+
+  "categories": ["cs.AI"],
+  "window_days": 28,
+  "end_date": null,
+  "lag_days": 3,
+  "shift_days": 364,
+  "contact": null,
+
+  "primary_only": null,
+  "embedder": "tfidf",
+  "k": "auto",
+  "min_now": 10,
+  "emerging_low": 1.5,
+  "seed": 0,
+
+  "brief_statuses": "new,emerging,growing",
+  "brief_top": 15,
+  "priority": {"high": ["new", "emerging"], "medium": ["growing"]},
+
+  "data_dir": "data",
+  "site_data": "site/data/scout.json"
+}

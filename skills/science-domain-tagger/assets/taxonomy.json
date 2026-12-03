@@ -1,0 +1,92 @@
+{
+  "_note": "DRAFT taxonomy, NEEDS INPUT. Edit freely: this file is the only place domains and methods are defined. 'categories' are arXiv category patterns (* is a wildcard). 'keywords' are case-insensitive phrases; a trailing * matches any word ending; spaces and hyphens are interchangeable.",
+  "domains": [
+    {
+      "id": "astro",
+      "name": "Astronomy and astrophysics",
+      "categories": ["astro-ph*", "gr-qc"],
+      "keywords": ["galax*", "exoplanet*", "telescope*", "cosmolog*", "supernova*", "stellar", "astronom*", "astrophys*", "gravitational wave*", "light curve*", "dark matter", "pulsar*", "quasar*", "radio interferomet*", "solar flare*", "weak lensing"]
+    },
+    {
+      "id": "physics",
+      "name": "Physics (other)",
+      "categories": ["hep-*", "nucl-*", "physics.plasm-ph", "physics.flu-dyn", "physics.optics", "physics.comp-ph", "physics.acc-ph", "physics.ins-det", "physics.atom-ph", "physics.app-ph", "cond-mat.stat-mech", "cond-mat.soft", "cond-mat.supr-con", "cond-mat.str-el", "cond-mat.mes-hall", "nlin.*", "math-ph"],
+      "keywords": ["particle physics", "collider", "jet tagging", "plasma", "tokamak", "fusion reactor*", "fluid dynamics", "turbulence", "lattice qcd", "high energy physics", "detector simulation", "photonic*", "condensed matter"]
+    },
+    {
+      "id": "quantum",
+      "name": "Quantum science",
+      "categories": ["quant-ph"],
+      "keywords": ["quantum comput*", "qubit*", "quantum circuit*", "quantum error correction", "quantum machine learning", "variational quantum", "quantum anneal*"]
+    },
+    {
+      "id": "chemistry",
+      "name": "Chemistry",
+      "categories": ["physics.chem-ph"],
+      "keywords": ["molecul*", "chemical reaction*", "retrosynthesis", "reaction prediction", "catalys*", "quantum chemistry", "chemistry", "chemical synthesis", "synthesis planning", "density functional theory", "force field*", "interatomic potential*"]
+    },
+    {
+      "id": "materials",
+      "name": "Materials science",
+      "categories": ["cond-mat.mtrl-sci"],
+      "keywords": ["materials discovery", "materials science", "crystal structure*", "alloy*", "battery", "batteries", "polymer*", "perovskite*", "metal organic framework*", "semiconductor*"]
+    },
+    {
+      "id": "biology",
+      "name": "Biology and life sciences",
+      "categories": ["q-bio.BM", "q-bio.GN", "q-bio.MN", "q-bio.CB", "q-bio.SC", "q-bio.PE", "q-bio.QM", "q-bio.TO", "q-bio.OT"],
+      "keywords": ["protein*", "genom*", "single cell", "rna", "dna", "enzyme*", "gene expression", "transcriptom*", "antibod*", "drug discovery", "cell biology", "microbiome", "phylogen*", "peptide*"]
+    },
+    {
+      "id": "neuro",
+      "name": "Neuroscience",
+      "categories": ["q-bio.NC"],
+      "keywords": ["neuroscience", "fmri", "eeg", "neural recording*", "spiking neur*", "connectom*", "cortex", "cortical", "brain computer interface*", "brain activity"]
+    },
+    {
+      "id": "medicine",
+      "name": "Medicine and health",
+      "categories": ["physics.med-ph"],
+      "keywords": ["clinical", "patient*", "medical", "radiolog*", "diagnos*", "electronic health record*", "patholog*", "tumor*", "tumour*", "cancer", "mri", "ct scan*", "healthcare", "biomedical", "epidemiolog*"]
+    },
+    {
+      "id": "earth",
+      "name": "Earth, climate and environment",
+      "categories": ["physics.ao-ph", "physics.geo-ph"],
+      "keywords": ["climate", "weather forecast*", "earth observation", "remote sensing", "seismic*", "earthquake*", "ocean*", "hydrolog*", "wildfire*", "precipitation", "satellite imagery", "earth system", "carbon emission*", "flood*", "biodiversity", "ecolog*", "atmospher*"]
+    },
+    {
+      "id": "math",
+      "name": "Mathematics",
+      "categories": ["math.AG", "math.AT", "math.CO", "math.CT", "math.GR", "math.GT", "math.HO", "math.LO", "math.NT", "math.RA", "math.RT", "math.DG", "math.GN", "math.KT"],
+      "keywords": ["theorem proving", "autoformali*", "formal proof*", "proof assistant*", "lean proof*", "mathematical conjecture*", "mathematical discovery", "olympiad", "proof search"]
+    },
+    {
+      "id": "social",
+      "name": "Social science and economics",
+      "categories": ["econ.*", "q-fin.*", "physics.soc-ph"],
+      "keywords": ["economics", "financial market*", "social science*", "political science", "computational social science", "macroeconom*", "labor market*", "public policy", "sociolog*"]
+    },
+    {
+      "id": "sci-process",
+      "name": "Scientific discovery process (cross-domain)",
+      "categories": [],
+      "keywords": ["scientific discovery", "ai scientist", "automated research", "hypothesis generation", "autonomous laborator*", "self driving lab*", "laboratory automation", "scientific literature", "automated experiment*", "research agent*", "ai for science", "scientific workflow*", "peer review"]
+    }
+  ],
+  "methods": [
+    {"id": "llm", "name": "Large language models", "keywords": ["large language model*", "llm", "llms", "language model*"]},
+    {"id": "foundation", "name": "Foundation models and pretraining", "keywords": ["foundation model*", "self supervised", "pretrain*", "pre train*", "masked autoencoder*", "contrastive learning"]},
+    {"id": "agents", "name": "Agents and tool use", "keywords": ["llm agent*", "ai agent*", "agentic", "multi agent", "tool use", "tool using", "autonomous agent*", "language agent*"]},
+    {"id": "generative", "name": "Diffusion and generative models", "keywords": ["diffusion model*", "generative model*", "flow matching", "normalizing flow*", "variational autoencoder*", "gan", "gans", "score based"]},
+    {"id": "gnn", "name": "Graph and geometric learning", "keywords": ["graph neural network*", "gnn", "gnns", "message passing", "equivariant*", "geometric deep learning"]},
+    {"id": "rl", "name": "Reinforcement learning", "keywords": ["reinforcement learning", "policy gradient", "q learning", "bandit*", "imitation learning"]},
+    {"id": "sciml", "name": "Surrogates, neural operators and physics-informed ML", "keywords": ["neural operator*", "physics informed", "pinn", "pinns", "surrogate model*", "emulator*", "emulation", "differentiable simulat*", "scientific machine learning"]},
+    {"id": "inference", "name": "Simulation-based and Bayesian inference", "keywords": ["simulation based inference", "likelihood free", "posterior estimation", "neural posterior", "bayesian inference", "uncertainty quantification", "gaussian process*", "bayesian optimi*"]},
+    {"id": "vision", "name": "Computer vision", "keywords": ["image segmentation", "object detection", "convolutional neural network*", "cnn", "vision transformer*", "image classification", "computer vision"]},
+    {"id": "symbolic", "name": "Symbolic and neuro-symbolic methods", "keywords": ["symbolic regression", "neuro symbolic", "neurosymbolic", "program synthesis", "knowledge graph*", "theorem prov*", "formal proof*"]},
+    {"id": "retrieval", "name": "Retrieval and knowledge grounding", "keywords": ["retrieval augmented", "rag", "dense retrieval", "literature search", "question answering"]},
+    {"id": "interpret", "name": "Interpretability and causality", "keywords": ["interpretab*", "explainab*", "causal inference", "causal discovery", "sparse autoencoder*"]},
+    {"id": "timeseries", "name": "Time series and anomaly detection", "keywords": ["time series", "anomaly detection", "forecasting"]}
+  ]
+}

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written test fixture in the shape of an arXiv API response. These are NOT real papers. -->
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <link href="http://arxiv.org/api/query?search_query=cat:cs.AI" rel="self" type="application/atom+xml"/>
+  <title type="html">ArXiv Query: fixture</title>
+  <id>http://arxiv.org/api/fixture</id>
+  <updated>2026-11-03T00:00:00-05:00</updated>
+  <opensearch:totalResults xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">3</opensearch:totalResults>
+  <opensearch:startIndex xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">0</opensearch:startIndex>
+  <opensearch:itemsPerPage xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">500</opensearch:itemsPerPage>
+  <entry>
+    <id>http://arxiv.org/abs/9911.00001v2</id>
+    <updated>2026-11-05T10:00:00Z</updated>
+    <published>2026-11-02T08:15:00Z</published>
+    <title>FIXTURE: A test title that
+  wraps across lines</title>
+    <summary>  FIXTURE abstract with a hard
+line break and  extra   spaces.
+</summary>
+    <author><name>Test Author One</name></author>
+    <author><name>Test Author Two</name><arxiv:affiliation xmlns:arxiv="http://arxiv.org/schemas/atom">Nowhere University</arxiv:affiliation></author>
+    <arxiv:doi xmlns:arxiv="http://arxiv.org/schemas/atom">10.0000/fixture.1</arxiv:doi>
+    <arxiv:comment xmlns:arxiv="http://arxiv.org/schemas/atom">12 pages, fixture</arxiv:comment>
+    <link href="http://arxiv.org/abs/9911.00001v2" rel="alternate" type="text/html"/>
+    <link title="pdf" href="http://arxiv.org/pdf/9911.00001v2" rel="related" type="application/pdf"/>
+    <arxiv:primary_category xmlns:arxiv="http://arxiv.org/schemas/atom" term="astro-ph.IM" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="astro-ph.IM" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/9911.00002v1</id>
+    <updated>2026-11-02T09:30:00Z</updated>
+    <published>2026-11-02T09:30:00Z</published>
+    <title>FIXTURE: Second test paper</title>
+    <summary>FIXTURE abstract two.</summary>
+    <author><name>Test Author Three</name></author>
+    <link href="http://arxiv.org/abs/9911.00002v1" rel="alternate" type="text/html"/>
+    <arxiv:primary_category xmlns:arxiv="http://arxiv.org/schemas/atom" term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/cs/9901001v3</id>
+    <updated>2026-11-02T11:00:00Z</updated>
+    <published>2026-11-02T10:45:00Z</published>
+    <title>FIXTURE: Old-style identifier</title>
+    <summary>FIXTURE abstract three.</summary>
+    <author><name>Test Author Four</name></author>
+    <link href="http://arxiv.org/abs/cs/9901001v3" rel="alternate" type="text/html"/>
+    <arxiv:primary_category xmlns:arxiv="http://arxiv.org/schemas/atom" term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+</feed>
