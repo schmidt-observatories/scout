@@ -13,9 +13,9 @@
   <section class="band">
     <div class="videos">
       <figure>
-        <video class="explainer" controls preload="metadata" src="{% static 'core/explainer.mp4' %}">
-          A narrated explanation of how Scout works.</video>
-        <figcaption>How Scout works, in under a minute</figcaption>
+        <video class="explainer" controls preload="metadata" src="{% static 'core/pitch.mp4' %}">
+          A narrated pitch for Scout, with a worked example.</video>
+        <figcaption>Scout in 90 seconds</figcaption>
       </figure>
       <figure>
         <video class="explainer" controls preload="metadata" src="{% static 'core/insights.mp4' %}">
@@ -76,7 +76,8 @@
 
   <section class="band prose">
     <h2>How is growth measured?</h2>
-    <p>By a topic's slice of the whole, not by its number of papers. arXiv gets more papers every year, so almost
+    <p>By a topic's slice of its own field, not by its number of papers. Astronomy topics are compared with
+      astronomy, and AI topics with AI, so a small field is not drowned out by a large one. arXiv gets more papers every year, so almost
       every topic has more papers than it used to. Scout asks a stricter question: is this topic growing faster than
       everything around it? If a topic goes from 2 in every 100 papers to 3 in every 100 over a year, Scout says it is
       growing 50% a year.</p>
@@ -106,11 +107,10 @@
 
     <details>
       <summary>Technical details</summary>
-      <p>Embeddings come from the all-MiniLM-L6-v2 sentence model. Topics are k-means clusters of all the embeddings,
-        with roughly one topic per 300 papers. The map places topic centres in two dimensions with t-SNE, so nearby
-        points are related topics. A topic's monthly share is its papers that month divided by all papers that month.
-        Growth is the slope of a straight line fitted to the logarithm of (papers + 5) / all papers over the chosen
-        period, converted to a yearly rate; the + 5 keeps very small topics from producing extreme values. The
+      <p>Embeddings come from the all-MiniLM-L6-v2 sentence model. Topics are k-means clusters of all the embeddings. The map places topic centres in two dimensions with t-SNE, so nearby
+        points are related topics. Each field (a group of arXiv categories) is clustered separately, with roughly one topic per 150 papers and at most 200 per field. A topic's monthly share is its papers that month divided by all of its field's papers that month.
+        Growth is the slope of a straight line fitted to the logarithm of the topic's share of its field (plus a small constant) over the chosen
+        period, converted to a yearly rate; the constant, worth five papers in an average month, keeps very small topics from producing extreme values. The
         current, incomplete month is left out. Briefs and labels are written by Claude through the
         <code>claude</code> command-line tool.</p>
     </details>

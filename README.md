@@ -58,7 +58,7 @@ website shows what the last run stored.
 
 ```bash
 uv venv --python 3.12 .venv
-uv pip install -p .venv -r requirements.txt
+uv pip install -p .venv -r requirements-pipeline.txt
 .venv/bin/python manage.py migrate
 
 # download and build (see the options below); the first run takes a while
@@ -75,12 +75,12 @@ keeps an automatic keyword label and has no brief.
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--categories` | `cs.AI` | Comma-separated arXiv categories. Join small ones with `+` to fetch them in one request, e.g. `cs.AI,astro-ph.IM+astro-ph.EP` |
+| `--categories` | `cs.AI` | Comma-separated fields. Each is one arXiv category, or several joined with `+`, e.g. `cs.AI,astro-ph.IM+astro-ph.EP`. Each field gets its own topics and growth is measured within it |
 | `--months` | `24` | How many complete months to cover |
 | `--weeks` | `1` | Weeks per arXiv request. Raise it for small categories to make fewer requests |
 | `--pause` | `3` | Seconds between arXiv requests. Use 10 or more to stay clear of rate limits |
-| `--k` | papers / 300 | Number of topics |
-| `--briefs` | `10` | How many top topics get a brief |
+| `--papers-per-topic` | `150` | Aim for one topic per this many papers, up to 200 topics in each field |
+| `--briefs` | `10` | How many top topics in each field get a brief |
 | `--model` | `sonnet` | Model passed to `claude` |
 | `--ingest-only` | off | Download papers and stop |
 | `--skip-ingest` | off | Rebuild topics from the papers already stored |
@@ -118,6 +118,29 @@ run that stops part-way picks up where it left off and rebuilds do not contact a
 ```bash
 .venv/bin/python manage.py test
 ```
+
+## Deploy to Heroku
+
+The website only reads the database, so the pipeline never runs on Heroku. You build the data on
+your own machine and ship a slimmed copy of the database with the app. `requirements.txt` holds
+only what the website needs, which keeps the app far below Heroku's size limit.
+
+```bash
+heroku git:remote -a <your-app>
+heroku config:set DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
+
+# make a copy of the database without abstracts (only the pipeline uses them)
+sqlite3 db.sqlite3 ".backup deploy.sqlite3"
+sqlite3 deploy.sqlite3 "update core_paper set abstract=''; vacuum;"
+
+# push it on a throwaway branch, so the database never goes to GitHub
+git checkout -B heroku-deploy
+git add -f deploy.sqlite3 && git commit -m "Data for deployment"
+git push -f heroku heroku-deploy:main
+git checkout -
+```
+
+Repeat the second block after each rebuild of the data.
 
 ## The videos
 

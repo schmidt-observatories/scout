@@ -48,14 +48,18 @@ def trend(counts, totals):
     Shares rather than raw counts correct for arXiv's overall growth. Months with no papers at
     all (not downloaded) are left out of the fit.
     """
-    # ponytail: fixed +5 pseudo-count keeps tiny topics from producing extreme rates;
-    # swap for proper shrinkage (or a changepoint model) if rankings look noisy.
-    pts = [(i, math.log((c + 5) / t)) for i, (c, t) in enumerate(zip(counts, totals)) if t]
-    if len(pts) < 3:
+    # ponytail: a small constant share (5 papers in an average month) keeps tiny topics from producing
+    # extreme rates; swap for proper shrinkage (or a changepoint model) if rankings look noisy.
+    # It is added to the share, not the count: added to the count it would make every small topic
+    # look as if it were shrinking whenever the field as a whole grows.
+    seen = [t for t in totals if t]
+    if len(seen) < 3:
         return 0.0, [None] * len(counts)
+    floor = 5 / (sum(seen) / len(seen))
+    pts = [(i, math.log(c / t + floor)) for i, (c, t) in enumerate(zip(counts, totals)) if t]
     mx, my = sum(x for x, _ in pts) / len(pts), sum(y for _, y in pts) / len(pts)
     slope = sum((x - mx) * (y - my) for x, y in pts) / sum((x - mx) ** 2 for x, _ in pts)
-    fitted = [max(0.0, math.exp(my + slope * (i - mx)) - 5 / t) if t else None for i, t in enumerate(totals)]
+    fitted = [max(0.0, math.exp(my + slope * (i - mx)) - floor) if t else None for i, t in enumerate(totals)]
     return math.exp(12 * slope) - 1, fitted
 
 
@@ -66,6 +70,7 @@ class Run(models.Model):
     end = models.DateField()
     months = models.JSONField(default=list)  # "2025-01", ... one per complete month, oldest first
     monthly = models.JSONField(default=list)  # papers per month across all topics
+    field_monthly = models.JSONField(default=dict)  # {field name: papers per month in that field}
 
 
 class Cluster(models.Model):
@@ -83,6 +88,9 @@ class Cluster(models.Model):
     centers = models.JSONField(default=list)  # [{"center": ..., "program": ...}] from CENTERS
     links = models.JSONField(default=list)  # [[cluster id, similarity], ...] nearest topics
     affinity = models.JSONField(default=dict)  # {center name: text similarity to its focus}
+    field = models.CharField(max_length=100, default="")  # the category group its papers come from
+    ai_share = models.FloatField(default=0)  # fraction of its papers also listed in an AI category
+    bridge = models.JSONField(default=list)  # [cluster id, similarity]: the nearest topic in another field
 
 
 class Paper(models.Model):

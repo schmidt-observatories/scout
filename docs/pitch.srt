@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:08,064
+Every week, thousands of new research papers appear. Somewhere in that flood, the next big field is being born. Scout finds it.
+
+2
+00:00:08,667 --> 00:00:18,075
+Two years ago, the fields Scout tracks produced about 3,500 papers a month. Today it is about 6,900. No one can read that.
+
+3
+00:00:18,667 --> 00:00:28,915
+So Scout reads them all. It collects every paper, reads each abstract, groups papers into topics, counts them month by month, and asks Claude to describe what is rising.
+
+4
+00:00:29,533 --> 00:00:39,421
+The result is a living map of science. About 121 thousand papers, 200 topics. The 15 in amber are at least doubling their share every year.
+
+5
+00:00:40,000 --> 00:00:58,024
+Here is one. Today, A I systems grade the work of other A I systems. Say an agent writes code, and reports that all 12 tests pass. An A I judge reads the report and says: pass. But the test log shows 3 failures. Did the judge check the evidence, or just trust a confident answer?
+
+6
+00:00:58,600 --> 00:01:09,760
+A year ago, about 8 papers a month asked that question. Now it is about 136. That is 17 times more in a single year, the fastest-rising topic on Scout's map.
+
+7
+00:01:10,333 --> 00:01:19,285
+Claude reads the papers, writes a short brief, and links the topic to the Schmidt Sciences program that should care. Here, the Science of Trustworthy A I.
+
+8
+00:01:19,867 --> 00:01:27,163
+Scout is a head start, not a verdict. Open the map, read the papers, and see the next field while it is still forming.

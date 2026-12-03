@@ -20,7 +20,7 @@ function query() {
 
 const month = (ym) => new Date(ym + "-01T00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" });
 
-// a topic's share of all papers, month by month
+// a topic's share of its field's papers, month by month
 function sparkline(share) {
   const W = 150, H = 38, pts = share.map((v, i) => [i, v]).filter(([, v]) => v != null);
   const max = Math.max(1e-9, ...pts.map(([, v]) => v));
@@ -30,7 +30,7 @@ function sparkline(share) {
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.setAttribute("class", "spark");
   svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", "Share of all papers, month by month");
+  svg.setAttribute("aria-label", "Share of its field's papers, month by month");
   svg.innerHTML = `<path d="${d}" fill="none" stroke="${DEEP}" stroke-width="2" stroke-linejoin="round"/>`;
   return svg;
 }
@@ -53,6 +53,7 @@ function drawFacets(data) {
     box.parentElement.append(" (none yet)");
     box.parentElement.classList.add("off");
   }
+  boxes("f-field", "field", data.facets.fields);
   boxes("f-category", "category", data.facets.categories);
   boxes("f-domain", "domain", data.facets.domains);
   const periods = [6, 12, 24].filter((m) => m <= data.run.months);
@@ -76,14 +77,15 @@ function drawList() {
     const title = el("h3", {}, el("button", { type: "button", textContent: c.label }));
     const body = el("div", {},
       title,
-      el("p", { className: "meta", textContent: `${c.domain[0].toUpperCase() + c.domain.slice(1)}, ${c.recent.toLocaleString()} papers in the last ${period} months` }),
+      el("p", { className: "meta", textContent: `${c.domain[0].toUpperCase() + c.domain.slice(1)}, ${c.recent.toLocaleString()} papers in the last ${period} months` +
+          (c.field.includes("cs.AI") ? "" : `, ${Math.round(c.ai_share * 100)}% of them also listed in an AI category`) }),
       c.centers.length ? el("p", { className: "centers" }, ...c.centers.map((m) =>
         el("span", { textContent: m.program ? `${m.center}: ${m.program}` : m.center }))) : null,
       c.brief ? el("p", { className: "brief", textContent: c.brief }) : null,
       paperLinks(c.papers),
       el("div", { className: "extra" }));
     const side = el("div", { className: "side" },
-      el("span", { className: "growth" + (c.growth >= 1 ? " hot" : c.growth > 0 ? " up" : ""), textContent: pct(c.growth), title: "Yearly growth in share of all papers" }),
+      el("span", { className: "growth" + (c.growth >= 1 ? " hot" : c.growth > 0 ? " up" : ""), textContent: pct(c.growth), title: "Yearly growth in the topic's share of its field's papers" }),
       el("span", { className: "per", textContent: "a year" }),
       sparkline(c.share));
     const li = el("li", { className: "area", id: "area-" + c.id }, el("span", { className: "rank", textContent: i + 1 }), body, side);
@@ -116,7 +118,7 @@ function drawMap() {
   }, PLOT);
 }
 
-// The growth chart for the selected topic, as a share of all papers or as a count of papers.
+// The growth chart for the selected topic, as a share of its field's papers or as a count of papers.
 function drawTrend() {
   const d = detail;
   if (!d) return;
@@ -129,22 +131,22 @@ function drawTrend() {
   const mx = pts.reduce((t, [i]) => t + i, 0) / pts.length, my = pts.reduce((t, [, v]) => t + v, 0) / pts.length;
   const slope = pts.reduce((t, [i, v]) => t + (i - mx) * (v - my), 0) / (pts.reduce((t, [i]) => t + (i - mx) ** 2, 0) || 1);
   const fitted = y.map((_, i) => (pts.length > 1 && i >= pts[0][0] ? Math.max(0, my + slope * (i - mx)) : null));
-  const show = (v) => (counts ? Math.round(v).toLocaleString() + " papers a month" : v.toFixed(2) + "% of all papers");
+  const show = (v) => (counts ? Math.round(v).toLocaleString() + " papers a month" : v.toFixed(2) + "% of its field's papers");
   const ends = fitted.filter((v) => v != null);
-  $("trend-sub").textContent = `${d.label}. Solid line: ${counts ? "papers in this topic each month" : "this topic's share of all papers each month"}. ` +
+  $("trend-sub").textContent = `${d.label}. Solid line: ${counts ? "papers in this topic each month" : "this topic's share of all ${d.field} papers each month"}. ` +
     (ends.length ? `Dashed line: a straight line through the last ${d.window} months, to show the overall direction. It goes from about ${show(ends[0])} to about ${show(ends.at(-1))}.` : "");
   const axis = { linecolor: INK, linewidth: 1.5, ticks: "outside", tickcolor: INK, ticklen: 5, tickfont: { color: INK, size: 13 } };
   Plotly.react("trend", [
     { type: "scatter", mode: "lines+markers", name: counts ? "Papers" : "Share of papers", x, y, customdata: counts ? d.share : d.counts,
       line: { color: DEEP, width: 2.5 }, marker: { size: 5 },
-      hovertemplate: counts ? "%{y} papers (%{customdata:.2f}% of all)<extra></extra>" : "%{y:.2f}% of all papers (%{customdata} papers)<extra></extra>" },
+      hovertemplate: counts ? "%{y} papers (%{customdata:.2f}% of its field)<extra></extra>" : "%{y:.2f}% of its field (%{customdata} papers)<extra></extra>" },
     { type: "scatter", mode: "lines", name: `Straight line through the last ${d.window} months`, x, y: fitted, line: { color: INK, width: 1.5, dash: "dash" }, hoverinfo: "skip" },
   ], {
     margin: { l: 78, r: 14, t: 8, b: 36 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
     font: { ...FONT, color: SOFT }, legend: { orientation: "h", x: 0, y: 1.12 },
     xaxis: { ...axis, tickformat: "%b %Y", showgrid: false },
     yaxis: { ...axis, rangemode: "tozero", gridcolor: "#e6ebef", zeroline: false, ticksuffix: counts ? "" : "%",
-      title: { text: counts ? "Papers per month" : "Share of all papers (%)", font: { size: 14, color: INK }, standoff: 10 } },
+      title: { text: counts ? "Papers per month" : "Share of its field's papers (%)", font: { size: 14, color: INK }, standoff: 10 } },
   }, PLOT);
 }
 
@@ -187,7 +189,7 @@ async function load() {
   clusters = data.clusters;
   period = data.run.window;
   $("summary").textContent = `${data.run.papers.toLocaleString()} papers from ${month(data.run.first)} to ${month(data.run.last)} ` +
-    `in ${data.run.topics} topics, ranked by how fast each topic's share of papers is rising. Categories: ${data.run.categories.replaceAll(",", ", ")}.`;
+    `in ${data.run.topics} topics, ranked by how fast each topic's share of its own field's papers is rising. Categories: ${data.run.categories.replaceAll(",", ", ")}.`;
   drawList();
   drawMap();
   if (!clusters.length) return;
