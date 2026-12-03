@@ -14,7 +14,7 @@
         <a class="plain" href="/about">How it works</a>
       </p>
       {% if run %}<p class="runline">{{ papers }} papers from {{ run.start|date:"M Y" }} to {{ run.end|date:"j M Y" }}. Growth is the
-        yearly rate at which a topic's share of papers is rising, over the last 12 months.</p>{% endif %}
+        yearly rate at which a topic's share of its own field's papers is rising, over the last 12 months.</p>{% endif %}
     </div>
     <div class="hero-scope"{% if top %} aria-label="The fastest-growing topics"{% endif %}>
       {% for c in top|slice:":5" %}

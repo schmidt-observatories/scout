@@ -8,8 +8,7 @@
 <div class="graph-shell">
   <aside class="graph-side">
     <h1>Connections</h1>
-    <p class="hint">Each circle is a topic, joined to the three topics most like it, so related work gathers into
-      islands. The five ringed nodes are Schmidt Sciences centers.</p>
+    <p class="hint">Each circle is a topic, joined to the three topics most like it, so related work gathers into islands. Amber dashed lines join each topic to the closest topic in another field. The five ringed nodes are Schmidt Sciences centers.</p>
     <form id="controls">
       <fieldset><legend>View</legend>
         <label><input type="radio" name="view" value="2d" checked> Flat</label>
@@ -22,6 +21,9 @@
       <fieldset><legend>Lines to centers</legend>
         <label><input type="checkbox" name="tagged" checked> Matched by Claude</label>
         <label><input type="checkbox" name="near" checked> Five closest by wording</label>
+      </fieldset>
+      <fieldset><legend>Lines between fields</legend>
+        <label><input type="checkbox" name="bridge" checked> Each topic to its closest topic in another field</label>
       </fieldset>
     </form>
     <div id="legend" class="legend"></div>

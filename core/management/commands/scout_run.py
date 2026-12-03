@@ -23,6 +23,7 @@ from django.db import transaction
 from core.models import CENTERS, DOMAINS, Cluster, Paper, Run, trend
 
 DATA = Path(settings.BASE_DIR) / "data"
+AI_CATEGORIES = {"cs.AI", "cs.LG", "cs.CV", "cs.CL", "cs.NE", "stat.ML"}
 API = "https://export.arxiv.org/api/query"
 PAGE = 1000
 
@@ -143,8 +144,9 @@ class Command(BaseCommand):
         parser.add_argument("--weeks", type=int, default=1,
                             help="weeks per arXiv request; raise it for small categories to make fewer requests")
         parser.add_argument("--pause", type=float, default=3, help="seconds between arXiv requests")
-        parser.add_argument("--k", type=int, default=0, help="number of clusters (default: papers/300)")
-        parser.add_argument("--briefs", type=int, default=10, help="how many top clusters get a brief")
+        parser.add_argument("--papers-per-topic", type=int, default=150,
+                            help="aim for one topic per this many papers, up to 200 topics in each field")
+        parser.add_argument("--briefs", type=int, default=10, help="how many top topics in each field get a brief")
         parser.add_argument("--model", default="sonnet", help="model passed to the claude CLI")
         parser.add_argument("--ingest-only", action="store_true", help="download papers and stop")
         parser.add_argument("--skip-ingest", action="store_true", help="use the papers already stored")
@@ -181,12 +183,36 @@ class Command(BaseCommand):
         from sklearn.feature_extraction.text import CountVectorizer, TfidfTransformer
         from sklearn.manifold import TSNE
 
-        k = o["k"] or max(20, min(200, len(papers) // 300))
-        log(f"Clustering into {k} topics")
-        km = MiniBatchKMeans(n_clusters=k, n_init=3, random_state=0, batch_size=4096).fit(vecs)
-        assign = km.labels_
-        dist = np.linalg.norm(vecs - km.cluster_centers_[assign], axis=1)
-        centres = km.cluster_centers_ / np.linalg.norm(km.cluster_centers_, axis=1, keepdims=True)
+        # Each comma-separated category group is a field, and a paper belongs to the first field that
+        # holds its primary category. Fields are clustered separately, so a small field such as
+        # astronomy gets its own topics instead of a share of topics sized for the largest field.
+        groups = [g.replace("*", "").split("+") for g in cats]
+        fields = [", ".join(g) for g in groups]
+
+        def field_of(p):
+            listed = p.categories.split()
+            for own in (listed[:1], listed):
+                for f, g in enumerate(groups):
+                    if any(c.startswith(prefix) for c in own for prefix in g):
+                        return f
+            return 0
+
+        field = np.array([field_of(p) for p in papers])
+        assign, parts, topic_field = np.zeros(len(papers), dtype=int), [], []
+        for f, name in enumerate(fields):
+            members = np.flatnonzero(field == f)
+            if not len(members):
+                continue
+            kf = min(len(members), max(8, min(200, len(members) // o["papers_per_topic"])))
+            log(f"Clustering {len(members)} {name} papers into {kf} topics")
+            km = MiniBatchKMeans(n_clusters=kf, n_init=3, random_state=0, batch_size=4096).fit(vecs[members])
+            assign[members] = km.labels_ + len(topic_field)
+            parts.append(km.cluster_centers_)
+            topic_field += [f] * kf
+        k, raw_centres = len(topic_field), np.vstack(parts)
+        topic_field = np.array(topic_field)
+        dist = np.linalg.norm(vecs - raw_centres[assign], axis=1)
+        centres = raw_centres / np.linalg.norm(raw_centres, axis=1, keepdims=True)
         sim = centres @ centres.T
         # how close each topic sits to each Schmidt Sciences center's published focus, in embedding space
         from sentence_transformers import SentenceTransformer
@@ -212,7 +238,10 @@ class Command(BaseCommand):
             return np.bincount(month[mask & counted], minlength=n_months).tolist()
 
         totals = monthly(np.ones(len(papers), dtype=bool))
-        run = Run(categories=",".join(cats).replace("+", ","), start=start, end=today, months=months, monthly=totals)
+        field_totals = [monthly(field == f) for f in range(len(fields))]  # growth is measured within a field
+        run = Run(categories=",".join(cats).replace("+", ","), start=start, end=today, months=months, monthly=totals,
+                  field_monthly=dict(zip(fields, field_totals)))
+        uses_ai = np.array([any(c in AI_CATEGORIES for c in p.categories.split()) for p in papers])
 
         clusters, samples = [], {}
         for c in range(k):
@@ -224,7 +253,10 @@ class Command(BaseCommand):
             per_month = monthly(assign == c)
             clusters.append(Cluster(
                 id=c + 1, label=", ".join(words[:3]).capitalize(), keywords=", ".join(words),
-                growth=trend(per_month[-12:], totals[-12:])[0],
+                growth=trend(per_month[-12:], field_totals[topic_field[c]][-12:])[0],
+                field=fields[topic_field[c]], ai_share=round(float(uses_ai[members].mean()), 3),
+                bridge=([int(other[sim[c, other].argmax()]) + 1, round(float(sim[c, other].max()), 3)]
+                        if len(other := np.flatnonzero(topic_field != topic_field[c])) else []),
                 x=float(xy[c, 0]), y=float(xy[c, 1]), monthly=per_month,
                 top_categories=[cat for cat, n in cat_counts.most_common(6) if n >= 0.15 * len(members)],
                 related=[int(j) + 1 for j in sim[c].argsort()[::-1][1:4]],
@@ -250,7 +282,8 @@ class Command(BaseCommand):
                             for m in v.get("centers") or [] if isinstance(m, dict) and m.get("center") in CENTERS][:2]
 
             # ... and a brief for the fastest-growing ones that are big enough to trust
-            top = sorted((c for c in clusters if sum(c.monthly[-6:]) >= 30), key=lambda c: -c.growth)[:o["briefs"]]
+            top = [c for name in fields for c in sorted(
+                (c for c in clusters if c.field == name and sum(c.monthly[-6:]) >= 30), key=lambda c: -c.growth)[:o["briefs"]]]
             log(f"Asking Claude for {len(top)} briefs")
 
             def brief(c):

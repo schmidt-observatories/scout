@@ -33,6 +33,7 @@ function linkColor(l) {
   if (focus && !(lit.has(id(l.source)) && lit.has(id(l.target)) && (id(l.source) === focus.id || id(l.target) === focus.id)))
     return "rgba(120,140,165,0.06)";
   if (l.kind === "topic") return "rgba(190,205,220,0.35)";
+  if (l.kind === "bridge") return "rgba(251,191,36,0.55)";
   const c = CENTER_COLORS[id(l.source).slice(1)];
   return c + (l.kind === "tagged" ? "aa" : "55");
 }
@@ -48,16 +49,16 @@ function build() {
     .nodeVal((n) => (n.center ? 40 : Math.max(2, n.recent / 12)))
     .nodeLabel((n) => (n.center ? n.label : `${n.label}<br>${pct(n.growth)} a year, ${n.recent} papers`))
     .nodeColor(color).linkColor(linkColor)
-    .linkWidth((l) => (l.kind === "topic" ? 0.6 + Math.max(0, l.sim - 0.5) * 5 : l.kind === "tagged" ? 0.8 : 0.5))
+    .linkWidth((l) => (l.kind === "topic" ? 0.6 + Math.max(0, l.sim - 0.5) * 5 : l.kind === "tagged" || l.kind === "bridge" ? 0.8 : 0.5))
     .onNodeClick((n) => select(n.id))
     .onBackgroundClick(() => select(null));
   // topic-to-topic lines shape the islands; lines to centers only tug gently so they don't collapse them
-  G.d3Force("link").strength((l) => (l.kind === "topic" ? 0.6 : 0.015));
+  G.d3Force("link").strength((l) => (l.kind === "topic" ? 0.6 : l.kind === "bridge" ? 0.05 : 0.015));
   G.d3Force("charge").strength(-90);
   let fitted = false;  // frame the whole graph once it has settled, then leave the camera to the reader
   G.cooldownTime(4000).onEngineStop(() => { if (!fitted) G.zoomToFit(600, 50); fitted = true; });
   if (o.view !== "3d") {
-    G.linkLineDash((l) => (l.kind === "near" ? [2, 2] : null))
+    G.linkLineDash((l) => (l.kind === "near" ? [2, 2] : l.kind === "bridge" ? [5, 3] : null))
       .nodeCanvasObjectMode(() => "after")
       .nodeCanvasObject((n, ctx, scale) => {
         const r = Math.sqrt(n.center ? 40 : Math.max(2, n.recent / 12)) * 4;
@@ -107,7 +108,7 @@ function select(nodeId) {
     const best = Math.max(...Object.values(focus.affinity), 0.001);
     d.replaceChildren(...[
       el("h2", { textContent: focus.label }),
-      el("p", { className: "hint", textContent: `Share of all papers is changing by ${pct(focus.growth)} a year. ${focus.recent} papers in the last 12 months.` }),
+      el("p", { className: "hint", textContent: `Its share of ${focus.field} papers is changing by ${pct(focus.growth)} a year. ${focus.recent} papers in the last 12 months.` + (focus.field.includes("cs.AI") ? "" : ` ${Math.round(focus.ai_share * 100)}% of them are also listed in an AI category.`) }),
       focus.centers.length ? el("p", { className: "centers" }, ...focus.centers.map((m) => el("span", { textContent: m.program ? `${m.center}: ${m.program}` : m.center }))) : null,
       focus.brief ? el("p", { className: "brief", textContent: focus.brief }) : null,
       el("h3", { textContent: "Closeness to each center, by wording" }),
@@ -115,6 +116,7 @@ function select(nodeId) {
         el("span", { textContent: name }),
         el("i", { style: `width:${Math.max(2, v / best * 100)}%;background:${CENTER_COLORS[name]}` })])),
       list("Connected topics", around.filter((a) => a.link.kind === "topic")),
+      list("Closest topics in another field", around.filter((a) => a.link.kind === "bridge")),
       el("p", {}, el("a", { href: `/explore?topic=${focus.topic}`, textContent: "See its papers and growth in Explore" })),
     ].filter(Boolean));
   }
