@@ -1,0 +1,7 @@
+# what `manage.py scout_run` needs on top of the website (large: includes PyTorch)
+-r requirements.txt
+numpy
+scikit-learn
+sentence-transformers
+requests
+feedparser

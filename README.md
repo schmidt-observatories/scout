@@ -58,7 +58,7 @@ website shows what the last run stored.
 
 ```bash
 uv venv --python 3.12 .venv
-uv pip install -p .venv -r requirements.txt
+uv pip install -p .venv -r requirements-pipeline.txt
 .venv/bin/python manage.py migrate
 
 # download and build (see the options below); the first run takes a while
@@ -118,6 +118,29 @@ run that stops part-way picks up where it left off and rebuilds do not contact a
 ```bash
 .venv/bin/python manage.py test
 ```
+
+## Deploy to Heroku
+
+The website only reads the database, so the pipeline never runs on Heroku. You build the data on
+your own machine and ship a slimmed copy of the database with the app. `requirements.txt` holds
+only what the website needs, which keeps the app far below Heroku's size limit.
+
+```bash
+heroku git:remote -a <your-app>
+heroku config:set DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
+
+# make a copy of the database without abstracts (only the pipeline uses them)
+sqlite3 db.sqlite3 ".backup deploy.sqlite3"
+sqlite3 deploy.sqlite3 "update core_paper set abstract=''; vacuum;"
+
+# push it on a throwaway branch, so the database never goes to GitHub
+git checkout -B heroku-deploy
+git add -f deploy.sqlite3 && git commit -m "Data for deployment"
+git push -f heroku heroku-deploy:main
+git checkout -
+```
+
+Repeat the second block after each rebuild of the data.
 
 ## The videos
 
